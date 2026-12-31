@@ -1,0 +1,224 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My File Library</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="A personal file library for documents, PDFs and slide decks. Add files, search by name, filter by type, save copies and delete. Files stay in this browser on this device.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&display=swap">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--fg:#1d2420;--mute:#66706a;--acc:#1f6f54;--on:#fff;--line:#ddd9cf;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141816;--card:#1e2421;--fg:#e8ece9;--mute:#9aa59e;--acc:#6fcfaa;--on:#0d1712;--line:#343c37;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141816;--card:#1e2421;--fg:#e8ece9;--mute:#9aa59e;--acc:#6fcfaa;--on:#0d1712;--line:#343c37;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif}
+main{max-width:40rem;margin:auto;padding:1rem}
+button,input,select,.add{font:inherit;border-radius:.6rem;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:.6rem .8rem}
+.add{display:block;text-align:center;background:var(--acc);color:var(--on);border:0;font-weight:600;cursor:pointer}
+.row{display:flex;gap:.5rem;margin:.75rem 0}
+input[type=search]{flex:1;min-width:0}
+li{background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:.75rem;margin-bottom:.5rem;overflow-wrap:anywhere}
+ul{list-style:none;padding:0}
+small,p{color:var(--mute)}
+li div{display:flex;gap:.5rem;margin-top:.5rem}
+#roll{display:flex;gap:.75rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:.25rem 20% .75rem}
+#roll button{flex:0 0 75%;height:7rem;scroll-snap-align:center;overflow:hidden;overflow-wrap:anywhere;background:var(--acc);color:var(--on);border:0;font-weight:600}
+[hidden]{display:none!important}
+main{padding-bottom:6rem}
+#roll{padding:1rem 18% 1rem;align-items:center;min-height:60vh}
+#roll button{flex-basis:100%;height:45vh;font-size:1.1rem}
+#searchbox{margin-top:25vh}
+#list{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;align-items:start}
+#list li{margin:0;min-width:0;padding:.5rem}
+#list .thumb{width:100%;height:7rem;font-weight:700;color:var(--acc)}
+#list li div{flex-direction:column}
+select,li div>*{max-width:100%}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{flex:1;border:0;border-radius:0}
+nav button.on{color:var(--acc);font-weight:700}
+.fab{position:fixed;z-index:5;right:max(1rem,calc(50% - 19rem));width:3.5rem;height:3.5rem;border-radius:50%;padding:0;font-size:2rem;line-height:3.5rem;text-align:center;background:var(--acc);color:var(--on);border:0}
+#new{top:calc(env(safe-area-inset-top,0px) + .75rem)}
+label.fab{top:calc(env(safe-area-inset-top,0px) + 5.5rem)}
+#libtop{padding-right:4.5rem;min-height:6rem}
+#list .thumb[data-t^=pdf],#list .thumb[data-t^=ppt],#list .thumb[data-t^=doc]{color:#fff;border:0}
+#list .thumb[data-t^=pdf]{background:#b3261e}
+#list .thumb[data-t^=ppt]{background:#b24e00}
+#list .thumb[data-t^=doc]{background:#1f5fa8}
+#folders button{width:6rem;min-height:4.5rem;overflow-wrap:anywhere}
+.acts{display:flex;gap:.75rem;margin:.5rem 0}
+.acts>*{flex:1;display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.8rem;border-radius:1rem;cursor:pointer;font-weight:600}
+.acts label{background:var(--acc);color:var(--on);border:0}
+.acts svg{width:1.6rem;height:1.6rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tabs button{flex:1;border-radius:2rem;padding:.5rem}
+#tabs button.on{background:var(--fg);color:var(--bg)}
+#libtop{padding:0;min-height:0}
+#list{grid-template-columns:1fr}
+#list li{display:grid;grid-template-columns:3.5rem 1fr auto;gap:.75rem;align-items:center}
+#list li br{display:none}
+#list .thumb{height:3.5rem;padding:0;font-size:.85rem}
+#list li div{grid-column:1/-1;flex-direction:row;margin:0}
+#sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:1.5rem;background:#0006;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#box{width:100%;max-width:20rem;max-height:100%;overflow:auto;background:var(--card);border-radius:1.2rem;padding:1rem;display:flex;flex-direction:column;gap:.5rem;overflow-wrap:anywhere}
+#list li{grid-template-columns:3.5rem 1fr auto}
+.acts>*{flex-direction:column;font-size:.85rem;gap:.25rem;min-width:0}
+#folders{display:grid;grid-template-columns:1fr 1fr}
+#folders button{width:auto;min-height:6rem}
+#list.grid{grid-template-columns:1fr 1fr}
+#list.grid li{grid-template-columns:1fr auto;gap:.5rem}
+#list.grid .thumb{grid-column:1/-1;height:7rem}
+#list.grid strong{min-width:0}
+:root:root:root{--bg:#000;--card:#161616;--fg:#eee;--mute:#999;--acc:#bbb;--on:#000;--line:#333;color-scheme:dark}
+#list .thumb[data-t]{background:#444;color:#fff;border:0}
+nav svg{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+nav button{font-size:.75rem;min-width:0;padding-inline:0}
+#roll button{display:flex;flex-direction:column;padding:0;height:55vh;background:var(--card);border:1px solid var(--line);color:var(--fg)}
+#roll .pic{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:700}
+#roll img{width:100%;height:100%;object-fit:cover;object-position:top}
+#roll .cap{width:100%;padding:.6rem;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#icons{display:flex;justify-content:space-between;gap:.25rem}
+#icons div{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:.25rem}
+#icons .round{width:2.6rem;height:2.6rem;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--card)}
+#icons svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#icons .on svg{fill:currentColor}
+#icons select{position:absolute;top:0;width:2.6rem;height:2.6rem;opacity:0}
+#icons small{font-size:.65rem}
+body.home{background:#000}
+body,button,input,select,.acts>*{font-family:Doto,monospace;font-weight:900}
+small,#roll .cap,strong{font-family:Doto,monospace;font-weight:900}
+svg,nav svg,.acts svg,#icons svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-dasharray:none;stroke-linejoin:round}
+#mic svg,#go svg{width:1.5rem;height:1.5rem;display:block}
+#icons .on svg{fill:currentColor}
+nav svg.book{stroke-width:1.9;stroke-dasharray:none;stroke-linejoin:round}
+nav svg.book .page{fill:currentColor;stroke:none}
+</style>
+<main>
+<h1 id="head">My File Library</h1>
+<section id="home"><div id="roll"></div></section>
+<div id="searchbox" class="row"><input id="q" type="search" placeholder="Search files"><button id="mic" aria-label="Voice search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v4"/></svg></button><button id="go" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></button></div>
+<section id="libtop">
+<div class="acts">
+<label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7zM14 3v4h4M12 11v6M9 14h6"/></svg>Add file<input id="pick" type="file" multiple hidden accept=".pdf,.doc,.docx,.ppt,.pptx,.txt"></label>
+<button id="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3zM12 11v5M9.5 13.5h5"/></svg>Add folder</button>
+</div>
+<div class="row" id="tabs"><button data-k="" class="on">All</button><button data-k="pdf">PDF</button><button data-k="ppt">PPT</button><button data-k="other">Other</button></div>
+<div class="row" id="folders" hidden style="flex-wrap:wrap"></div>
+<div class="row" id="tools"></div>
+</section>
+<p id="msg" role="status">Loading…</p>
+<ul id="list"></ul>
+</main>
+<div id="sheet" hidden><div id="box"></div></div>
+<nav><button id="vsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg><br>Search</button><button id="vfav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z"/></svg><br>Fav</button><button id="vhome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><br>Home</button><button id="vall"><svg class="book" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6H2.5v11H9l3 3 3-3h6.5V6H19"/><path class="page" d="M6.5 4.5C9 4.5 11 5.5 12 7c1-1.500 3-2.500 5.500-2.500V14c-2.500 0-4.500 1-5.500 2.500C11 15 9 14 6.500 14zM14.500 5v5l1.200-1 1.200 1V4.600z" fill-rule="evenodd"/></svg><br>Library</button><button id="vdirs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><br>Folders</button></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);let db,files=[],dirs=[],view="home",kind="";
+const done=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const store=(n,m)=>db.transaction(n,m).objectStore(n);
+const put=(n,v)=>done(store(n,"readwrite").put(v));
+const del=(n,id)=>done(store(n,"readwrite").delete(id));
+const say=t=>$("msg").textContent=t;
+async function load(){files=await done(store("f","readonly").getAll());dirs=await done(store("d","readonly").getAll());render()}
+function el(tag,text,fn){const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;return e}
+function save(f){const a=document.createElement("a");a.href=URL.createObjectURL(f.blob);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+async function open(f){
+ const file=new File([f.blob],f.name,{type:f.blob.type});
+ f.opened=Date.now();put("f",f).then(render);
+ if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(e.name!=="AbortError")say("Couldn’t open it. Tap Save copy, then open it from Files.")}}
+ else say("This browser can’t pass this file on. Tap Save copy, then open it from Files.")}
+const shut=()=>$("sheet").hidden=true;
+function menu(f){
+ const move=el("select","");
+ move.append(new Option("Move to: no folder",""),...dirs.map(x=>new Option("Move to: "+x.name,x.id)));
+ move.value=f.folder||"";
+ move.onchange=async()=>{f.folder=+move.value||undefined;shut();await put("f",f);load()};
+ $("box").replaceChildren(el("strong",f.name),
+  el("button","Open",()=>{shut();open(f)}),
+  el("button",f.fav?"Remove from favorites":"Add to favorites",async()=>{f.fav=!f.fav;shut();await put("f",f);load()}),
+  el("button","Rename",async()=>{shut();const ext=f.name.match(/\.[^.]+$/)?.[0]||"";const n=prompt("File name",f.name.slice(0,f.name.length-ext.length))?.trim();if(n){f.name=n+ext;await put("f",f);load()}}),
+  move,
+  el("button","Save copy",()=>{shut();save(f)}),
+  el("button","Delete",async()=>{shut();if(confirm("Delete "+f.name+"?")){await del("f",f.id);load()}}),
+  el("button","Cancel",shut));
+ const [title,o,fv,rn,mv,sv,rm]=[...$("box").children],row=el("div","");row.id="icons";
+ const ico=(node,label,d)=>{const w=el("div",""),c=node.tagName==="SELECT"?el("span",""):node;
+  c.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';c.className="round";node.setAttribute("aria-label",label);
+  w.append(c);if(c!==node)w.append(node);w.append(el("small",label));row.append(w)};
+ ico(o,"Open",'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>');
+ ico(fv,"Fav",'<path d="M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z"/>');
+ if(f.fav)fv.classList.add("on");
+ ico(rn,"Rename",'<path d="M4 20h4L19 9l-4-4L4 16z"/>');
+ ico(mv,"Move",'<path d="M3 6h6l2 2h10v11H3zM9 13.5h6M13 11l2.5 2.5L13 16"/>');
+ ico(sv,"Save",'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>');
+ ico(rm,"Delete",'<path d="M5 7h14M10 4h4M7 7l1 13h8l1-13"/>');
+ $("box").replaceChildren(title,row);
+ $("sheet").hidden=false}
+$("sheet").onclick=e=>{if(e.target===$("sheet"))shut()};
+const shots=new Map();
+function shot(f){
+ if(!shots.has(f.id))shots.set(f.id,(async()=>{
+  const d=await pdfjsLib.getDocument({data:await f.blob.arrayBuffer(),isEvalSupported:false}).promise;
+  const page=await d.getPage(1),vp=page.getViewport({scale:500/page.getViewport({scale:1}).width}),c=document.createElement("canvas");
+  c.width=vp.width;c.height=vp.height;
+  await page.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+  const url=c.toDataURL("image/jpeg",.8);d.destroy();return url})());
+ return shots.get(f.id)}
+function card(f){
+ const b=el("button","",()=>open(f)),pic=el("span",f.name.split(".").pop().toUpperCase()),name=el("span",f.name);
+ pic.className="pic";name.className="cap";b.append(pic,name);
+ if(/\.pdf$/i.test(f.name))shot(f).then(u=>{const i=el("img","");i.src=u;i.alt="";pic.replaceChildren(i)}).catch(()=>{pic.textContent="PDF (no preview)"});
+ return b}
+function render(){
+ if(!db)return;
+ const q=$("q").value.trim().toLowerCase(),used=f=>f.opened||f.added||0;
+ let show=files.filter(f=>f.name.toLowerCase().includes(q));
+ if(view==="fav")show=show.filter(f=>f.fav);
+ else if(typeof view==="number")show=show.filter(f=>f.folder===view);
+ if(view!=="search")show=files.filter(f=>view==="fav"?f.fav:typeof view!=="number"||f.folder===view);
+ if(kind&&view==="all")show=show.filter(f=>{const x=f.name.split(".").pop().toLowerCase(),k=x.startsWith("pdf")?"pdf":x.startsWith("ppt")?"ppt":"other";return k===kind});
+ show.sort((a,b)=>(b.added||0)-(a.added||0)||b.id-a.id);
+ const last=[...files].sort((a,b)=>used(b)-used(a)).slice(0,8);
+ $("roll").replaceChildren(...(last.length?last.map(card):[el("small","No files yet. Tap Library to add some.")]));
+ $("folders").replaceChildren(...dirs.map(d=>el("button",d.name+" ("+files.filter(f=>f.folder===d.id).length+")",()=>{view=d.id;render()})));
+ const d=dirs.find(x=>x.id===view);
+ $("tools").replaceChildren(...(d?[
+  el("button","Rename folder",async()=>{const n=prompt("Folder name",d.name)?.trim();if(n){d.name=n;await put("d",d);load()}}),
+  el("button","Delete folder",async()=>{if(!confirm("Delete this folder? Its files stay in Library."))return;for(const f of files.filter(f=>f.folder===d.id)){delete f.folder;await put("f",f)}await del("d",d.id);view="dirs";load()})]:[]));
+ const lib=view==="all"||!!d;
+ $("home").hidden=view!=="home";document.body.classList.toggle("home",view==="home");$("searchbox").hidden=view!=="search";$("libtop").hidden=!(lib||view==="dirs");$("folders").hidden=view!=="dirs";$("tabs").hidden=view!=="all";document.querySelector(".acts").hidden=view!=="all";$("list").classList.toggle("grid",!!d);
+ $("head").textContent=d?d.name:{home:"Recent",search:"Search",fav:"Favorites",all:"Library",dirs:"Folders"}[view];
+ for(const [id,on] of [["vhome",view==="home"],["vfav",view==="fav"],["vsearch",view==="search"],["vall",view==="all"],["vdirs",view==="dirs"||!!d]])$(id).className=on?"on":"";
+ if(view==="home"||(view==="search"&&!q)||view==="dirs")show=[];
+ say(view==="dirs"?(dirs.length?"":"No folders yet. Add one in Library."):view==="home"||(view==="search"&&!q)?"":show.length?"":"No files here.");
+ $("list").replaceChildren(...show.map(f=>{
+  const li=el("li",""),t=el("button",f.name.split(".").pop().toUpperCase(),()=>open(f));
+  t.className="thumb";t.dataset.t=t.textContent.toLowerCase();
+  const name=el("strong",f.name,()=>open(f)),more=el("button","⋯",()=>menu(f));
+  more.setAttribute("aria-label","Options for "+f.name);
+  li.append(t,name,more);
+  return li}))
+}
+$("pick").onchange=async e=>{
+ const folder=typeof view==="number"?view:undefined;
+ try{for(const x of e.target.files)await done(store("f","readwrite").add({name:x.name,blob:x,added:Date.now(),folder}));await load()}
+ catch(err){say("Couldn’t add the file. Storage may be full or blocked.")}
+ e.target.value=""};
+for(const [id,v] of [["vhome","home"],["vall","all"],["vsearch","search"],["vfav","fav"],["vdirs","dirs"]])$(id).onclick=()=>{view=v;render()};
+$("head").onclick=()=>{view="home";render()};
+for(const b of $("tabs").children)b.onclick=()=>{kind=b.dataset.k;for(const x of $("tabs").children)x.className=x===b?"on":"";render()};
+$("new").onclick=async()=>{const n=prompt("New folder name")?.trim();if(n){await put("d",{name:n});view="dirs";load()}};
+$("go").onclick=$("q").oninput=render;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$("mic").onclick=()=>{
+ const no="Voice search didn’t work here. Allow the microphone, or use the mic on your keyboard.";
+ if(!SR){say(no);return}
+ const r=new SR();r.lang=navigator.language||"en-IN";
+ r.onresult=e=>{$("q").value=e.results[0][0].transcript.trim().replace(/[.?!]$/,"");render()};
+ r.onerror=()=>say(no);
+ try{r.start();say("Listening… say the file name")}catch(e){say(no)}};
+function fail(){say("Storage is blocked or busy. Close other tabs of this app and reload.")}
+try{const r=indexedDB.open("library",2);
+ r.onupgradeneeded=()=>{for(const n of ["f","d"])if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n,{keyPath:"id",autoIncrement:true})};
+ r.onblocked=fail;
+ done(r).then(d=>{db=d;load()}).catch(fail)}catch(e){fail()}
+</script>
