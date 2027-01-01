@@ -128,11 +128,20 @@ nav svg.book .page{fill:currentColor;stroke:none}
 #roll #hub{inset:auto 0 0 0;height:3rem;font-size:1.1rem}
 body,button,input,select,option,label,strong,small{text-transform:uppercase}
 input::placeholder{text-transform:uppercase}
+#toast{position:fixed;z-index:30;left:1rem;right:1rem;bottom:6rem;padding:.9rem;border-radius:1rem;background:var(--fg);color:var(--bg);text-align:center}
+html,body{overscroll-behavior:none}
+body.home{position:fixed;inset:0;overflow:hidden}
+body.home main{padding-bottom:0}
+body.home #roll{touch-action:none;min-height:0;height:calc(100vh - 15rem);height:calc(100dvh - 15rem)}
+nav{z-index:5}
+#searchbox{margin:.5rem 0 1rem;align-items:center;gap:.25rem;background:var(--card);border:1px solid #777;border-radius:3rem;padding:.3rem .4rem .3rem 1.1rem}
+#searchbox input{border:0;background:transparent;font-size:1.1rem;padding:.8rem 0;outline:0}
+#searchbox button{flex:none;width:2.9rem;height:2.9rem;border-radius:50%;border:0;padding:0;display:flex;align-items:center;justify-content:center}
 </style>
 <main>
 <h1 id="head">File Dude</h1>
 <section id="home"><div id="roll"></div></section>
-<div id="searchbox" class="row"><input id="q" type="search" placeholder="Search files"><button id="mic" aria-label="Voice search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v4"/></svg></button><button id="go" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></button></div>
+<div id="searchbox" class="row"><input id="q" type="search" placeholder="File or folder" enterkeyhint="search" autocomplete="off"><button id="mic" aria-label="Voice search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v4"/></svg></button><button id="go" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></button></div>
 <section id="libtop">
 <div class="acts">
 <label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7zM14 3v4h4M12 11v6M9 14h6"/></svg>Add file<input id="pick" type="file" multiple hidden accept=".pdf,.doc,.docx,.ppt,.pptx,.txt"></label>
@@ -170,8 +179,9 @@ function dialog(title,value){return new Promise(ok=>{
 async function open(f){
  const file=new File([f.blob],f.name,{type:f.blob.type});
  f.opened=Date.now();put("f",f).then(render);
- if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(e.name!=="AbortError")say("Couldn’t open it. Tap Save copy, then open it from Files.")}}
- else say("This browser can’t pass this file on. Tap Save copy, then open it from Files.")}
+ if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==="AbortError")return}}
+ save(f);toast("Downloaded. Tap Open on the download notice, or find it in Files › Downloads.")}
+function toast(t){const e=el("div",t);e.id="toast";document.getElementById("toast")?.remove();document.body.append(e);setTimeout(()=>e.remove(),6000)}
 const shut=()=>$("sheet").hidden=true;
 const label=f=>f.short||f.name.replace(/\.[^.]+$/,"");
 let shown=null;
@@ -179,7 +189,7 @@ function drawer(d,show){
  $("drawer").hidden=!d;if(!d){shown=null;return}
  setTimeout(()=>shown=d.id);
  const head=el("strong",d.name);
- $("dhead").replaceChildren(head,el("button","← Back",()=>{view="dirs";render()}),...$("tools").children);
+ $("dhead").replaceChildren(head,el("button","← Back",()=>{view=ret;render()}),...$("tools").children);
  const colors=["#b3362c","#2c7a45","#2459a8","#a87f0c"];
  $("files").replaceChildren(...(show.length?show.map((f,i)=>{
   const c=el("div",""),tab=el("div",""),body=el("div",""),more=el("button","⋯",e=>{e.stopPropagation();menu(f)});
@@ -245,6 +255,8 @@ addEventListener("pointermove",e=>{if(drag===null)return;const d=(e.clientX-drag
  moved+=Math.abs(d);turn+=d;drag=e.clientX;place()});
 addEventListener("pointerup",()=>{if(drag===null)return;drag=null;const n=$("roll").querySelectorAll("button").length;if(n){turn=Math.round(turn*n/360)*360/n;place()}});addEventListener("pointercancel",()=>drag=null);
 $("roll").addEventListener("click",e=>{if(moved>6){e.stopPropagation();e.preventDefault()}moved=0},true);
+let ret="dirs";
+function openDir(d){ret=view==="search"?"search":"dirs";$("q").blur();view=d.id;render()}
 function render(){
  if(!db)return;
  const q=$("q").value.trim().toLowerCase(),used=f=>f.opened||f.added||0;
@@ -257,7 +269,7 @@ function render(){
  const last=[...files].sort((a,b)=>used(b)-used(a)).slice(0,8);
  $("roll").replaceChildren(...(last.length?last.map(card):[el("small","No files yet. Tap Library to add some.")]));
  if(last.length){const hub=el("div","");hub.id="hub";$("roll").append(hub);requestAnimationFrame(place)}
- $("folders").replaceChildren(...dirs.map(d=>el("button",d.name+" ("+files.filter(f=>f.folder===d.id).length+")",()=>{view=d.id;render()})));
+ $("folders").replaceChildren(...dirs.map(d=>el("button",d.name+" ("+files.filter(f=>f.folder===d.id).length+")",()=>openDir(d))));
  const d=dirs.find(x=>x.id===view);
  $("tools").replaceChildren(...(d?[
   el("button","Rename folder",async()=>{const n=(await dialog("Folder name",d.name))?.trim();if(n){d.name=n;await put("d",d);load()}}),
@@ -267,8 +279,10 @@ function render(){
  $("head").textContent=d?d.name:{home:"Recent",search:"Search",fav:"Favorites",all:"Library",dirs:"Folders"}[view];
  for(const [id,on] of [["vhome",view==="home"],["vfav",view==="fav"],["vsearch",view==="search"],["vall",view==="all"],["vdirs",view==="dirs"||!!d]])$(id).className=on?"on":"";
  if(view==="home"||(view==="search"&&!q)||view==="dirs")show=[];
- say(view==="dirs"?(dirs.length?"":"No folders yet. Add one in Library."):view==="home"||(view==="search"&&!q)?"":show.length?"":"No files here.");
+ say(view==="search"&&!q?"Type a file name, or tap the mic.":view==="dirs"?(dirs.length?"":"No folders yet. Add one in Library."):view==="home"||(view==="search"&&!q)?"":show.length?"":"No files here.");
  drawer(d,show);if(d){say("");show=[]}
+ const hits=view==="search"&&q?dirs.filter(x=>x.name.toLowerCase().includes(q)):[];
+ if(hits.length)say("");
  $("list").replaceChildren(...show.map(f=>{
   const li=el("li",""),t=el("button",f.name.split(".").pop().toUpperCase(),()=>open(f));
   t.className="thumb";t.dataset.t=t.textContent.toLowerCase();
@@ -276,6 +290,9 @@ function render(){
   more.setAttribute("aria-label","Options for "+f.name);
   li.append(t,name,more);
   return li}))
+ $("list").prepend(...hits.map(x=>{
+  const li=el("li",""),t=el("button","DIR",()=>openDir(x)),name=el("strong",x.name,()=>openDir(x));
+  t.className="thumb";li.append(t,name,el("small",files.filter(f=>f.folder===x.id).length+" file(s)"));return li}))
 }
 $("pick").onchange=$("pick2").onchange=async e=>{
  const folder=typeof view==="number"?view:undefined,list=[...e.target.files];e.target.value="";
@@ -291,6 +308,13 @@ $("head").onclick=()=>{view="home";render()};
 for(const b of $("tabs").children)b.onclick=()=>{kind=b.dataset.k;for(const x of $("tabs").children)x.className=x===b?"on":"";render()};
 $("new").onclick=async()=>{const n=(await dialog("New folder name",""))?.trim();if(n){await put("d",{name:n});view="dirs";load()}};
 $("go").onclick=$("q").oninput=render;
+function popFolder(){
+ const q=$("q").value.trim().toLowerCase();if(!q)return;
+ const m=dirs.filter(x=>x.name.toLowerCase().includes(q)),d=m.find(x=>x.name.toLowerCase()===q)||(m.length===1?m[0]:null);
+ if(d)openDir(d)}
+$("q").onkeydown=e=>{if(e.key==="Enter"){$("q").blur();popFolder()}};
+$("go").addEventListener("click",popFolder);
+$("vsearch").addEventListener("click",()=>$("q").focus());
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 $("mic").onclick=()=>{
  const no="Voice search didn’t work here. Allow the microphone, or use the mic on your keyboard.";
